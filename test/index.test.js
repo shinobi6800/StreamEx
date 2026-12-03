@@ -13,6 +13,10 @@ class NativeStreamServer {
     calls.push(['server:start']);
   }
 
+  stop() {
+    calls.push(['server:stop']);
+  }
+
   broadcast(data) {
     calls.push(['server:broadcast', data]);
   }
@@ -29,6 +33,10 @@ class NativeStreamClient {
 
   startReceiving() {
     calls.push(['client:startReceiving']);
+  }
+
+  stop() {
+    calls.push(['client:stop']);
   }
 }
 
@@ -62,12 +70,14 @@ test('StreamServer forwards construction and method calls', () => {
     console.log = originalLog;
   }
   server.broadcast('message');
+  server.stop();
 
   assert.equal(startupMessage, '[StreamX] Server started on port 8080');
   assert.deepEqual(calls, [
     ['server:constructor', 8080],
     ['server:start'],
-    ['server:broadcast', 'message']
+    ['server:broadcast', 'message'],
+    ['server:stop']
   ]);
 });
 
@@ -77,10 +87,12 @@ test('StreamClient forwards defaults and method calls', () => {
 
   client.startReceiving();
   client.send('message');
+  client.stop();
 
   assert.deepEqual(calls, [
     ['client:constructor', '127.0.0.1', 9000],
     ['client:startReceiving'],
-    ['client:send', 'message']
+    ['client:send', 'message'],
+    ['client:stop']
   ]);
 });

@@ -34,6 +34,7 @@ streamx/
     ├── streamx.cpp        # Node addon entry point (N-API exports)
     ├── StreamServer.cpp   # Core C++ TCP server
     ├── StreamClient.cpp   # Core C++ TCP client
+    ├── StreamCore.hpp     # Core server/client declarations
     └── StreamCommon.hpp   # Shared utilities and headers
 ```
 
@@ -64,6 +65,9 @@ streamx/
 #### 1. Install Boost
 
 ```bash
+# macOS
+brew install boost
+
 # Arch Linux
 sudo pacman -S boost
 
@@ -74,8 +78,8 @@ sudo apt install libboost-all-dev
 #### 2. Clone the repo
 
 ```bash
-git clone https://github.com/yourusername/streamx.git
-cd streamx
+git clone https://github.com/shinobi6800/StreamEx.git
+cd StreamEx
 ```
 
 #### 3. Install dependencies
@@ -132,23 +136,25 @@ If Boost is not in a standard location, edit `binding.gyp`:
 ## Usage Example
 
 ```js
-const streamx = require('./build/Release/streamx.node');
+const { StreamServer, StreamClient } = require('./');
 
-// Start a server
-const server = new streamx.StreamServer(8080);
-server.on('data', (clientId, data) => {
-  console.log(`[Server] Received from ${clientId}:`, data);
-  server.send(clientId, "Hello from server!");
-});
+const server = new StreamServer(8080);
+server.start();
 
-// Start a client
-const client = new streamx.StreamClient('127.0.0.1', 8080);
-client.on('data', (data) => {
-  console.log('[Client] Received:', data);
-});
+const client = new StreamClient('127.0.0.1', 8080);
+client.startReceiving();
 
-client.send('Hello from client!');
+client.send('Hello from client!'); // The server logs received data.
+
+setTimeout(() => server.broadcast('Hello from server!'), 50);
+setTimeout(() => {
+  client.stop();
+  server.stop();
+}, 1000);
 ```
+
+`stop()` closes the socket and stops the background network thread. Received data is
+currently written to the process console; it is not emitted as a JavaScript event.
 
 ---
 

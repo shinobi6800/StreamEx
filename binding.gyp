@@ -11,6 +11,13 @@
         "<!@(node -p \"require('node-addon-api').include\")",
         "src"
       ],
+      "conditions": [
+        ["OS=='mac'", {
+          "include_dirs": [
+            "<!@(brew --prefix boost)/include"
+          ]
+        }]
+      ],
       "defines": ["NAPI_CPP_EXCEPTIONS"],
       "cflags!": ["-fno-exceptions"],
       "cflags_cc!": ["-fno-exceptions"],

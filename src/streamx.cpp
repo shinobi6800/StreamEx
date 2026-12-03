@@ -1,8 +1,5 @@
 #include <napi.h>
-#include "StreamCommon.hpp"
-
-extern class StreamServerCore;
-extern class StreamClientCore;
+#include "StreamCore.hpp"
 
 using namespace Napi;
 
@@ -11,6 +8,7 @@ public:
     static Object Init(Napi::Env env, Object exports) {
         Function func = DefineClass(env, "StreamServer", {
             InstanceMethod("start", &StreamServerWrapper::Start),
+            InstanceMethod("stop", &StreamServerWrapper::Stop),
             InstanceMethod("broadcast", &StreamServerWrapper::Broadcast)
         });
         exports.Set("StreamServer", func);
@@ -27,6 +25,10 @@ public:
         core->start();
     }
 
+    void Stop(const CallbackInfo& info) {
+        core->stop();
+    }
+
     void Broadcast(const CallbackInfo& info) {
         std::string msg = info[0].As<String>().Utf8Value();
         core->broadcast(msg);
@@ -41,7 +43,8 @@ public:
     static Object Init(Napi::Env env, Object exports) {
         Function func = DefineClass(env, "StreamClient", {
             InstanceMethod("send", &StreamClientWrapper::Send),
-            InstanceMethod("startReceiving", &StreamClientWrapper::StartReceiving)
+            InstanceMethod("startReceiving", &StreamClientWrapper::StartReceiving),
+            InstanceMethod("stop", &StreamClientWrapper::Stop)
         });
         exports.Set("StreamClient", func);
         return exports;
@@ -61,6 +64,10 @@ public:
 
     void StartReceiving(const CallbackInfo& info) {
         core->startReceiving();
+    }
+
+    void Stop(const CallbackInfo& info) {
+        core->stop();
     }
 
 private:

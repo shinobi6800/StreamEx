@@ -11,6 +11,10 @@ class StreamServer {
     this.server.start();
   }
 
+  stop() {
+    this.server.stop();
+  }
+
   broadcast(data) {
     this.server.broadcast(data);
   }
@@ -27,6 +31,10 @@ class StreamClient {
 
   startReceiving() {
     this.client.startReceiving();
+  }
+
+  stop() {
+    this.client.stop();
   }
 }
 
