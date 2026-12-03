@@ -51,9 +51,19 @@ test('StreamServer forwards construction and method calls', () => {
   calls.length = 0;
   const server = new StreamServer(8080);
 
-  server.start();
+  const originalLog = console.log;
+  let startupMessage;
+  console.log = (message) => {
+    startupMessage = message;
+  };
+  try {
+    server.start();
+  } finally {
+    console.log = originalLog;
+  }
   server.broadcast('message');
 
+  assert.equal(startupMessage, '[StreamX] Server started on port 8080');
   assert.deepEqual(calls, [
     ['server:constructor', 8080],
     ['server:start'],

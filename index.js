@@ -2,11 +2,12 @@ const streamx = require('node-gyp-build')(__dirname);
 
 class StreamServer {
   constructor(port = 9000) {
+    this.port = port;
     this.server = new streamx.StreamServer(port);
   }
 
   start() {
-    console.log(`[StreamX] Server started on port`);
+    console.log(`[StreamX] Server started on port ${this.port}`);
     this.server.start();
   }
 
